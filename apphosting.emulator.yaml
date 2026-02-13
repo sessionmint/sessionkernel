@@ -1,0 +1,67 @@
+runConfig:
+  minInstances: 0
+
+env:
+  - variable: FIREBASE_PROJECT_ID
+    secret: FIREBASE_PROJECT_ID
+    availability:
+      - RUNTIME
+
+  - variable: ADMIN_API_KEY
+    secret: ADMIN_API_KEY
+    availability:
+      - RUNTIME
+
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+    availability:
+      - RUNTIME
+
+  - variable: ADMIN_WALLET
+    secret: ADMIN_WALLET
+    availability:
+      - RUNTIME
+
+  - variable: HELIUS_API_KEY
+    secret: HELIUS_API_KEY
+    availability:
+      - RUNTIME
+
+  - variable: HELIUS_WEBHOOK_AUTH_TOKEN
+    secret: HELIUS_WEBHOOK_AUTH_TOKEN
+    availability:
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_APP_URL
+    value: http://localhost:3000
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_PHANTOM_APP_ID
+    value: replace_me
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_DEFAULT_TOKEN_MINT
+    value: pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_MINSTR_MINT
+    value: 2gWujYmBCd77Sf9gg6yMSexdPrudKpvss1yV8E71pump
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: AUTOBLOW_ENABLED
+    secret: AUTOBLOW_ENABLED
+    availability:
+      - RUNTIME
+
+  - variable: AUTOBLOW_DEVICE_TOKEN
+    secret: AUTOBLOW_DEVICE_TOKEN
+    availability:
+      - RUNTIME
