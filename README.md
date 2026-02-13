@@ -9,6 +9,10 @@ SessionMint.fun kernel + docs (Firebase App Hosting + Firestore, deterministic B
 - Firebase Admin SDK is initialized with `initializeApp()` (no args) per App Hosting docs.
 - Firebase JS SDK client helper uses `initializeApp()` (no args). For local installs/emulation, set `FIREBASE_WEBAPP_CONFIG` as documented by App Hosting.
 
+## Firebase Config (App Hosting)
+- App Hosting supports `FIREBASE_WEBAPP_CONFIG` for client SDK defaults.
+- The current config values are set in `apphosting.yaml` and `apphosting.emulator.yaml`.
+
 ## Local Emulation (App Hosting)
 - Emulator config lives in `apphosting.emulator.yaml` and `firebase.json`.
 - Example commands (do not run here):

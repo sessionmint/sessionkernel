@@ -1,7 +1,7 @@
 {
   "emulators": {
     "apphosting": {
-      "port": 5010
+      "port": 5011
     }
   }
 }
