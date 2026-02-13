@@ -1,4 +1,4 @@
-import type { KernelEventBase, KernelSnapshotBase } from '@/kernel/types';
+import type { SharedEvent, SharedSnapshot } from '@/apps/shared/policy/types';
 
-export type AppEvent = KernelEventBase;
-export type AppSnapshot = KernelSnapshotBase;
+export type AppEvent = SharedEvent;
+export type AppSnapshot = SharedSnapshot;

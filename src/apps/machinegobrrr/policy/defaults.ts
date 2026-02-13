@@ -1,27 +1,22 @@
 import type { AppId } from '@/kernel/types';
-import { DEFAULT_TOKEN_MINT } from '@/kernel/types';
+import { buildBaseSnapshot } from '@/kernel/defaults';
 
 import type { AppSnapshot } from './types';
 
 export const POLICY_VERSION = 'machinegobrrr-v0';
 
 export function buildDefaultSnapshot(appId: AppId): AppSnapshot {
-  return {
-    schemaVersion: 1,
-    appId,
-    policyVersion: POLICY_VERSION,
-    revision: 0,
-    mode: 'DEFAULT',
-    layoutMode: 'STREAM_MAIN',
-    activePanelId: null,
-    custodianWallet: null,
-    defaultStreamUrl: null,
-    defaultTokenMint: DEFAULT_TOKEN_MINT,
-    pricing: {},
-    config: {},
-    seats: {
-      entries: [],
+  return buildBaseSnapshot(appId, POLICY_VERSION, {
+    config: {
+      seatsEnabled: false,
+      seatCountAllowed: 0,
+      streamerControlsEnabled: true,
     },
-    activeSessionState: null,
-  };
+    chartSync: {
+      lastTickMs: null,
+      lastPriceUsd: null,
+      lastMode: null,
+      lastIntensity: null,
+    },
+  }) as AppSnapshot;
 }

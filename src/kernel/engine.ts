@@ -13,6 +13,8 @@ export function applyKernelMutation<
   snapshot: S,
   input: KernelMutationInput<E>,
 ): S {
-  // Placeholder implementation: defer to policy reducer.
+  if (policy.validateEvent) {
+    policy.validateEvent(snapshot, input.event);
+  }
   return policy.reduce(snapshot, input.event);
 }
