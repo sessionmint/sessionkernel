@@ -24,9 +24,13 @@ out
 .env
 .env.local
 .env.*.local
+apphosting.local.yaml
 
 # Test artifacts
 coverage
 
 # TypeScript
 *.tsbuildinfo
+
+# Firebase emulator logs
+firebase-debug.log

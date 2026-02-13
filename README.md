@@ -7,6 +7,7 @@ SessionMint.fun kernel + docs (Firebase App Hosting + Firestore, deterministic B
 - App Hosting auto-selects **Yarn** when `yarn.lock` is present.
 - The `app/` directory is kept at repo root by design (no `src/app` migration).
 - Firebase Admin SDK is initialized with `initializeApp()` (no args) per App Hosting docs.
+- Firebase JS SDK client helper uses `initializeApp()` (no args). For local installs/emulation, set `FIREBASE_WEBAPP_CONFIG` as documented by App Hosting.
 
 ## Local Emulation (App Hosting)
 - Emulator config lives in `apphosting.emulator.yaml` and `firebase.json`.
