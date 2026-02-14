@@ -11,6 +11,10 @@ export function buildDefaultSnapshot(appId: AppId): AppSnapshot {
       seatsEnabled: true,
       seatCountAllowed: 1,
       streamerControlsEnabled: true,
+      arbitrationDefaults: {
+        priorityTier: 0,
+        weight: 0,
+      },
     },
   }) as AppSnapshot;
 }

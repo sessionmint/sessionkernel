@@ -1,9 +1,9 @@
-import type { KernelPolicy, KernelSnapshotBase } from './types';
+import type { KernelEventBase, KernelPolicy, KernelSnapshotBase } from './types';
 import { applyExpiryWithPolicy } from './expiry';
 
 export function applyTickWithPolicy<
   S extends KernelSnapshotBase,
-  E,
+  E extends KernelEventBase,
 >(
   policy: KernelPolicy<S, E>,
   snapshot: S,

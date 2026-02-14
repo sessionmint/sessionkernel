@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all writes by default (all mutations must go through the kernel/API)
+    match /{document=**} {
+      allow write: if false;
+    }
+
+    // Allow public read access to the canonical snapshot for UI updates
+    match /apps/{appId}/state/snapshot {
+      allow read: if true;
+    }
+
+    // Deny read access to transaction ledger and event log (audit/debug only, server-side)
+    match /apps/{appId}/transactions/{txSig} {
+      allow read: if false;
+    }
+
+    match /apps/{appId}/events/{eventId} {
+      allow read: if false;
+    }
+
+    // Queue is internal to machinegobrrr
+    match /apps/machinegobrrr/queue/{itemId} {
+      allow read: if false;
+    }
+  }
+}

@@ -1,9 +1,42 @@
 import { reduceSharedSnapshot } from '@/apps/shared/policy/reducer';
-
 import type { AppEvent, AppSnapshot } from './types';
 
 export function reduce(snapshot: AppSnapshot, event: AppEvent): AppSnapshot {
-  return reduceSharedSnapshot(snapshot, event) as AppSnapshot;
+  const shared = reduceSharedSnapshot(snapshot, event);
+  let next = { ...shared, kachingStrike: snapshot.kachingStrike } as AppSnapshot;
+
+  if (event.type === 'SESSION_STATE_CLAIMED') {
+    const metadata = event.payload.metadata;
+    if (metadata && typeof metadata === 'object' && 'action' in metadata && metadata.action === 'bet') {
+      if (next.kachingStrike.currentRound && next.kachingStrike.currentRound.status === 'open') {
+        next = {
+          ...next,
+          kachingStrike: {
+            ...next.kachingStrike,
+            currentRound: {
+              ...next.kachingStrike.currentRound,
+              poolLamports: (next.kachingStrike.currentRound.poolLamports || 0) + event.payload.amountLamports,
+            }
+          }
+        };
+      }
+    } else {
+      const newRoundId = (next.kachingStrike.currentRound?.id ?? 0) + 1;
+      next = {
+        ...next,
+        kachingStrike: {
+          ...next.kachingStrike,
+          currentRound: {
+              id: newRoundId,
+              poolLamports: 0,
+              status: 'open',
+          }
+        },
+      };
+    }
+  }
+
+  return next;
 }
 
 export function validateEvent(snapshot: AppSnapshot, event: AppEvent): void {

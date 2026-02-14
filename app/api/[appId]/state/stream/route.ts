@@ -5,9 +5,10 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: Request,
-  { params }: { params: { appId: string } },
+  { params }: { params: Promise<{ appId: string }> },
 ) {
-  const appId = appIdSchema.parse(params.appId);
+  const { appId: rawAppId } = await params;
+  const appId = appIdSchema.parse(rawAppId);
   await ensureSnapshot(appId);
   const encoder = new TextEncoder();
   let closed = false;

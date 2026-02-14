@@ -9,6 +9,8 @@ import { jsonError, jsonNoStore } from '@/server/responses';
 import { fetchSignatureStatus } from '@/server/helius';
 import { mapEnhancedTransaction } from '@/server/payment';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: Request) {
   try {
     requireHeliusWebhookAuth(request);
@@ -56,11 +58,12 @@ export async function POST(request: Request) {
           payerWallet: inferred.match.payerWallet,
           amountLamports:
             inferred.match.amountLamports ?? snapshot.pricing.sessionStatePriceLamports,
+          metadata: null,
         });
         ledger = {
           action: 'SESSION_STATE_CLAIM',
           payerWallet: inferred.match.payerWallet,
-          currency: 'SOL',
+          currency: 'SOL' as const,
           amountLamports: inferred.match.amountLamports ?? snapshot.pricing.sessionStatePriceLamports,
         };
       } else if (inferred.type === 'SEAT_PURCHASED') {
@@ -72,7 +75,7 @@ export async function POST(request: Request) {
         ledger = {
           action: 'SEAT_PURCHASED',
           payerWallet: inferred.match.payerWallet,
-          currency: 'SOL',
+          currency: 'SOL' as const,
           amountLamports: inferred.match.amountLamports ?? snapshot.pricing.seatPriceLamports,
         };
       } else {

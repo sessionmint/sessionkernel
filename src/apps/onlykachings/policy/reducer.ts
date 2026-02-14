@@ -3,7 +3,24 @@ import { reduceSharedSnapshot } from '@/apps/shared/policy/reducer';
 import type { AppEvent, AppSnapshot } from './types';
 
 export function reduce(snapshot: AppSnapshot, event: AppEvent): AppSnapshot {
-  return reduceSharedSnapshot(snapshot, event) as AppSnapshot;
+  const shared = reduceSharedSnapshot(snapshot, event);
+  let next = { ...shared, onlyKachings: snapshot.onlyKachings } as AppSnapshot;
+
+  if (event.type === 'SESSION_STATE_CLAIMED') {
+    // Reset missed counter on successful claim (Activity)
+    next = {
+      ...next,
+      onlyKachings: {
+        ...next.onlyKachings,
+        missedKachings: 0,
+      },
+    };
+  }
+
+  // Logic for increasing missed kachings would typically be in a tick or timeout
+  // For MVP, we'll leave it as is, or maybe increment on KILL_STREAM if we want to penalize
+
+  return next;
 }
 
 export function validateEvent(snapshot: AppSnapshot, event: AppEvent): void {

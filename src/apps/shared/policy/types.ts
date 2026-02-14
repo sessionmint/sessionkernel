@@ -6,6 +6,7 @@ export type SessionStateClaimedEvent = KernelEventBase<
     txSig: string;
     payerWallet: string;
     amountLamports: number;
+    metadata?: Record<string, unknown> | null;
   }
 >;
 

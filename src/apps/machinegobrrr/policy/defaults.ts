@@ -11,6 +11,10 @@ export function buildDefaultSnapshot(appId: AppId): AppSnapshot {
       seatsEnabled: false,
       seatCountAllowed: 0,
       streamerControlsEnabled: true,
+      arbitrationDefaults: {
+        priorityTier: 0,
+        weight: 0,
+      },
     },
     chartSync: {
       lastTickMs: null,
@@ -18,5 +22,5 @@ export function buildDefaultSnapshot(appId: AppId): AppSnapshot {
       lastMode: null,
       lastIntensity: null,
     },
-  }) as AppSnapshot;
+  } as any) as AppSnapshot;
 }

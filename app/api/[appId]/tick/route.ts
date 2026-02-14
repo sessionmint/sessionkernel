@@ -4,13 +4,16 @@ import { applyTickTransaction, getSnapshot } from '@/server/firestore';
 import { requireCronAuth } from '@/server/auth';
 import { jsonError, jsonNoStore } from '@/server/responses';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(
   request: Request,
-  { params }: { params: { appId: string } },
+  { params }: { params: Promise<{ appId: string }> },
 ) {
   try {
     requireCronAuth(request);
-    const appId = appIdSchema.parse(params.appId);
+    const { appId: rawAppId } = await params;
+    const appId = appIdSchema.parse(rawAppId);
     const nowMs = Date.now();
 
     let external: { dexData?: Awaited<ReturnType<typeof fetchDexScreenerTokenData>> } | undefined;

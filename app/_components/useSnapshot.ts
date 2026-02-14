@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { KernelSnapshotBase } from '@/kernel/types';
 
-export function useSnapshot(appId: string) {
-  const [snapshot, setSnapshot] = useState<KernelSnapshotBase | null>(null);
+export function useSnapshot<T = KernelSnapshotBase>(appId: string) {
+  const [snapshot, setSnapshot] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +15,7 @@ export function useSnapshot(appId: string) {
       if (!res.ok) {
         throw new Error(`STATE_${res.status}`);
       }
-      const data = (await res.json()) as KernelSnapshotBase;
+      const data = (await res.json()) as T;
       setSnapshot(data);
       setError(null);
     } catch (err) {

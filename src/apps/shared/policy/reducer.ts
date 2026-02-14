@@ -21,6 +21,7 @@ export function reduceSharedSnapshot(
           payerWallet: event.payload.payerWallet,
           currency: 'SOL',
           amountLamports: event.payload.amountLamports,
+          metadata: event.payload.metadata,
         },
       };
     }

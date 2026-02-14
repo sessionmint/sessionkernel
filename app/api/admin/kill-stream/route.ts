@@ -5,6 +5,8 @@ import { applyKernelMutationTransaction } from '@/server/firestore';
 import { createEventId } from '@/server/ids';
 import { jsonError, jsonNoStore } from '@/server/responses';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: Request) {
   try {
     requireAdminAuth(request);

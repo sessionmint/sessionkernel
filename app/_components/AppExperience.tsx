@@ -52,11 +52,21 @@ export function AppExperience({
   title,
   description,
   tagline,
+  renderCustomActions,
+  renderCustomStatus,
 }: {
   appId: string;
   title: string;
   description: string;
   tagline?: string;
+  renderCustomActions?: (props: {
+    snapshot: KernelSnapshotBase | null;
+    sendSol: (amount: number, endpoint: string, metadata?: Record<string, unknown>) => Promise<void>;
+    loading: boolean;
+  }) => React.ReactNode;
+  renderCustomStatus?: (props: {
+    snapshot: KernelSnapshotBase | null;
+  }) => React.ReactNode;
 }) {
   const { snapshot, loading, error, refresh } =
     useSnapshot<KernelSnapshotBase>(appId);
@@ -94,15 +104,8 @@ export function AppExperience({
       setPanelMinstr(snapshot.pricing.panelLeaseMinstrAmountRaw);
     }
     setLayoutMode(snapshot.layoutMode ?? 'STREAM_MAIN');
-  }, [
-    snapshot,
-    streamUrl,
-    seatCount,
-    seatPrice,
-    sessionPrice,
-    panelPrice,
-    panelMinstr,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshot]);
 
   const sessionRemaining = useMemo(() => {
     if (!snapshot?.activeSessionState) {
@@ -124,7 +127,8 @@ export function AppExperience({
   const streamerControlsEnabled = snapshot?.config.streamerControlsEnabled ?? false;
   const custodianWallet = snapshot?.custodianWallet ?? null;
 
-  const sendSol = async (amountLamports: number, endpoint: string) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sendSol = async (amountLamports: number, endpoint: string, metadata?: Record<string, unknown>) => {
     try {
       if (!wallet) {
         setStatus('Connect wallet first.');
@@ -152,7 +156,7 @@ export function AppExperience({
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ txSig: signature, currency: 'SOL' }),
+        body: JSON.stringify({ txSig: signature, currency: 'SOL', metadata }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -213,117 +217,120 @@ export function AppExperience({
   };
 
   return (
-    <div className="shell">
-      <Nav />
+    <div className="dashboard">
+      <main className="main-column">
+        {snapshot?.defaultStreamUrl ? (
+          <iframe
+            className="stream-full"
+            src={snapshot.defaultStreamUrl}
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            title={`${title} stream`}
+          />
+        ) : (
+          <div className="notice" style={{ margin: 'auto' }}>
+            No stream URL configured yet. Use the panel to set a YouTube or Kick URL.
+          </div>
+        )}
+        
+        {/* Session State Overlay (Smaller Square) */}
+        {snapshot?.activeSessionState && (
+          <div style={{
+            position: 'absolute',
+            bottom: '20px',
+            left: '20px',
+            background: 'rgba(0,0,0,0.8)',
+            padding: '16px',
+            borderRadius: '12px',
+            border: '1px solid var(--accent)',
+            zIndex: 20,
+            minWidth: '200px'
+          }}>
+            <div className="label">Active Session</div>
+            <div className="stat-value">{formatMs(sessionRemaining ?? 0)}</div>
+            <div className="mono muted" style={{ fontSize: '0.8rem' }}>
+              {snapshot.activeSessionState.currency} • {snapshot.activeSessionState.amountLamports ? (snapshot.activeSessionState.amountLamports / 1e9).toFixed(2) : '0'}
+            </div>
+          </div>
+        )}
+      </main>
 
-      <section className="hero">
-        <div className="stack">
-          {tagline && <div className="badge">{tagline}</div>}
-          <h1>{title}</h1>
-          <p>{description}</p>
+      <aside className="sidebar">
+        <Nav />
+        
+        <div className="card">
+          <div className="stack">
+            {tagline && <div className="badge">{tagline}</div>}
+            <h3>{title}</h3>
+            <p style={{ fontSize: '0.9rem' }}>{description}</p>
+          </div>
         </div>
-      </section>
 
-      <div className="grid">
-        <div className="card">
-          <div className="label">Kernel Mode</div>
-          <div className="stat-value">{snapshot?.mode ?? 'Loading...'}</div>
-          <div className="mono muted">Revision {snapshot?.revision ?? '--'}</div>
-        </div>
-        <div className="card">
-          <div className="label">Seats</div>
-          <div className="stat-value">
-            {activeSeats} / {seatLimit}
-          </div>
-          <div className="muted">
-            {seatsEnabled ? 'Seats enabled' : 'Seats disabled'}
-          </div>
-        </div>
-        <div className="card">
-          <div className="label">Session State</div>
-          <div className="stat-value">
-            {sessionRemaining === null
-              ? 'Idle'
-              : `Ends in ${formatMs(sessionRemaining)}`}
-          </div>
-          <div className="muted">
-            {snapshot?.activeSessionState ? 'Active' : 'Inactive'}
-          </div>
-        </div>
-        <div className="card">
-          <div className="label">Panel Lease</div>
-          <div className="stat-value">
-            {panelRemaining === null
-              ? 'No lease'
-              : `Ends in ${formatMs(panelRemaining)}`}
-          </div>
-          <div className="muted">
-            {snapshot?.panelLease?.holderWallet
-              ? `Holder ${snapshot.panelLease.holderWallet}`
-              : 'Lease required for updates'}
-          </div>
-        </div>
-      </div>
-
-      <section className="section split">
-        <div className="panel">
-          <h3>Stream</h3>
-          {snapshot?.defaultStreamUrl ? (
-            <iframe
-              className="stream-frame"
-              src={snapshot.defaultStreamUrl}
-              allow="autoplay; fullscreen"
-              allowFullScreen
-              title={`${title} stream`}
-            />
-          ) : (
-            <div className="notice">No stream URL configured yet.</div>
-          )}
-        </div>
         <div className="panel">
           <h3>Wallet</h3>
           <WalletPanel onWallet={setWallet} />
-          <div className="divider" />
-          <div className="stack">
-            <div className="label">Custodian Wallet</div>
-            <div className="mono">{custodianWallet ?? 'Unset'}</div>
-            <div className="muted">
-              Panel controls are gated by an active lease.
+        </div>
+
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="card">
+            <div className="label">Seats</div>
+            <div className="stat-value">
+              {activeSeats} / {seatLimit}
             </div>
           </div>
+          <div className="card">
+            <div className="label">Kernel Mode</div>
+            <div className="stat-value" style={{ fontSize: '1rem' }}>{snapshot?.mode ?? '...'}</div>
+          </div>
         </div>
-      </section>
 
-      <section className="section split">
+        {renderCustomStatus && (
+          <div className="panel">
+            <h3>App Status</h3>
+            {renderCustomStatus({ snapshot })}
+          </div>
+        )}
+
         <div className="panel">
-          <h3>Buy Actions</h3>
+          <h3>Actions</h3>
           <div className="stack">
-            <button
-              className="btn btn-primary"
-              onClick={() =>
-                sendSol(
-                  snapshot?.pricing.sessionStatePriceLamports ?? 0,
-                  `/api/${appId}/claim`,
-                )
-              }
-              disabled={!snapshot}
-            >
-              Buy Session State (SOL)
-            </button>
-            {seatsEnabled && (
+            {renderCustomActions ? (
+              renderCustomActions({ snapshot, sendSol, loading: !snapshot })
+            ) : (
               <button
-                className="btn btn-secondary"
+                className="btn btn-primary"
                 onClick={() =>
                   sendSol(
-                    snapshot?.pricing.seatPriceLamports ?? 0,
-                    `/api/${appId}/buy-seat`,
+                    snapshot?.pricing.sessionStatePriceLamports ?? 0,
+                    `/api/${appId}/claim`,
                   )
                 }
-                disabled={!snapshot}
+                disabled={!snapshot || (snapshot?.mode === 'ACTIVE' && sessionRemaining !== null && sessionRemaining > 0)}
               >
-                Buy Seat (SOL)
+                {snapshot?.mode === 'ACTIVE' ? 'Session Active' : (appId === 'machinegobrrr' ? 'Sync your Token' : 'Buy Session State (SOL)')}
               </button>
             )}
+            
+            {seatsEnabled && (
+              <div className="stack">
+                <button
+                  className="btn btn-secondary"
+                  onClick={() =>
+                    sendSol(
+                      snapshot?.pricing.seatPriceLamports ?? 0,
+                      `/api/${appId}/buy-seat`,
+                    )
+                  }
+                  disabled={!snapshot || activeSeats >= seatLimit}
+                >
+                  Buy Seat (SOL)
+                </button>
+                <div className="muted" style={{ fontSize: '0.8rem' }}>
+                  {activeSeats >= seatLimit ? 'All seats taken' : `${seatLimit - activeSeats} seats available`}
+                </div>
+              </div>
+            )}
+
             <button
               className="btn btn-secondary"
               onClick={() =>
@@ -336,25 +343,22 @@ export function AppExperience({
             >
               Buy Panel Lease (SOL)
             </button>
-            <div className="badge">
-              Panel leases also accept MINSTR via API.
-            </div>
           </div>
         </div>
 
         <div className="panel">
-          <h3>Panel Controls</h3>
+          <h3>Streamer Controls</h3>
           {!streamerControlsEnabled && (
-            <div className="notice">Streamer controls disabled by config.</div>
+            <div className="notice">Disabled by config.</div>
           )}
           <div className="stack">
             <div className="field">
-              <label className="label">Stream URL</label>
+              <label className="label">Stream URL (YouTube or Kick)</label>
               <input
                 className="input"
                 value={streamUrl}
                 onChange={(event) => setStreamUrl(event.target.value)}
-                placeholder="https://www.youtube.com/watch?v=..."
+                placeholder="https://kick.com/..."
               />
               <button
                 className="btn btn-secondary"
@@ -365,8 +369,8 @@ export function AppExperience({
                 Update Stream
               </button>
             </div>
-            {seatsEnabled && (
-              <div className="field">
+            
+            <div className="field">
                 <label className="label">Seat Count (1-4)</label>
                 <input
                   className="input"
@@ -384,88 +388,16 @@ export function AppExperience({
                     })
                   }
                 >
-                  Update Seat Count
+                  Set Seats
                 </button>
-              </div>
-            )}
-            <div className="field">
-              <label className="label">Seat Price (lamports)</label>
-              <input
-                className="input"
-                value={seatPrice}
-                onChange={(event) => setSeatPrice(event.target.value)}
-              />
-              <label className="label">Session Price (lamports)</label>
-              <input
-                className="input"
-                value={sessionPrice}
-                onChange={(event) => setSessionPrice(event.target.value)}
-              />
-              <label className="label">Panel Lease (lamports)</label>
-              <input
-                className="input"
-                value={panelPrice}
-                onChange={(event) => setPanelPrice(event.target.value)}
-              />
-              <label className="label">Panel Lease MINSTR (raw)</label>
-              <input
-                className="input"
-                value={panelMinstr}
-                onChange={(event) => setPanelMinstr(event.target.value)}
-              />
-              <button
-                className="btn btn-secondary"
-                onClick={() =>
-                  handlePanelUpdate('SET_PRICING', {
-                    seatPriceLamports: parseNumber(
-                      seatPrice,
-                      snapshot?.pricing.seatPriceLamports ?? 0,
-                    ),
-                    sessionStatePriceLamports: parseNumber(
-                      sessionPrice,
-                      snapshot?.pricing.sessionStatePriceLamports ?? 0,
-                    ),
-                    panelLeasePriceLamports: parseNumber(
-                      panelPrice,
-                      snapshot?.pricing.panelLeasePriceLamports ?? 0,
-                    ),
-                    panelLeaseMinstrAmountRaw:
-                      panelMinstr || snapshot?.pricing.panelLeaseMinstrAmountRaw || '',
-                  })
-                }
-              >
-                Update Pricing
-              </button>
-            </div>
-            <div className="field">
-              <label className="label">Layout Mode</label>
-              <select
-                className="select"
-                value={layoutMode}
-                onChange={(event) => setLayoutMode(event.target.value as LayoutMode)}
-              >
-                <option value="STREAM_MAIN">Stream Main</option>
-                <option value="STATE_MAIN">State Main</option>
-              </select>
-              <button
-                className="btn btn-ghost"
-                onClick={() =>
-                  handlePanelUpdate('SET_LAYOUT_MODE', { layoutMode })
-                }
-              >
-                Update Layout
-              </button>
             </div>
           </div>
         </div>
-      </section>
 
-      <section className="section panel">
-        <h3>Status</h3>
-        {loading && <div className="badge">Loading snapshot...</div>}
-        {error && <div className="badge">{error}</div>}
-        {status && <div className="notice">{status}</div>}
-      </section>
+        <div className="mono muted" style={{ fontSize: '0.75rem', marginTop: 'auto' }}>
+          Rev {snapshot?.revision ?? '--'} · Custodian: {custodianWallet ? 'Set' : 'Unset'}
+        </div>
+      </aside>
     </div>
   );
 }

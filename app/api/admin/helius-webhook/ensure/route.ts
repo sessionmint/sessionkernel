@@ -4,6 +4,8 @@ import { env } from '@/server/env';
 import { createWebhook, updateWebhook } from '@/server/helius';
 import { jsonError, jsonNoStore } from '@/server/responses';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: Request) {
   try {
     requireAdminAuth(request);

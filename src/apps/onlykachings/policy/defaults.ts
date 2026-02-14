@@ -11,6 +11,15 @@ export function buildDefaultSnapshot(appId: AppId): AppSnapshot {
       seatsEnabled: true,
       seatCountAllowed: 1,
       streamerControlsEnabled: true,
+      arbitrationDefaults: {
+        priorityTier: 0,
+        weight: 0,
+      },
     },
-  }) as AppSnapshot;
+    // @ts-expect-error - extending base snapshot
+    onlyKachings: {
+      missedKachings: 0,
+      maxMissed: 3,
+    },
+  }) as unknown as AppSnapshot;
 }

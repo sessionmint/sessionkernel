@@ -48,6 +48,7 @@ export interface SessionState {
   payerWallet?: string | null;
   currency?: Currency | null;
   amountLamports?: number | null;
+  metadata?: Record<string, unknown> | null;
 }
 
 export interface PanelLease {

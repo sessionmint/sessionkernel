@@ -8,6 +8,7 @@ export const txSigSchema = z.string().min(1);
 
 export const claimRequestSchema = z.object({
   txSig: txSigSchema,
+  metadata: z.record(z.unknown()).optional(),
 });
 
 export const buySeatRequestSchema = z.object({

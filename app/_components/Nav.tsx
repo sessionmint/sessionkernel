@@ -1,14 +1,16 @@
+import Link from 'next/link';
+
 export function Nav() {
   return (
     <nav className="nav">
       <div className="nav-title">SessionMint.fun</div>
       <div className="nav-links">
-        <a href="/">Home</a>
-        <a href="/machinegobrrr">MachineGoBrrr</a>
-        <a href="/streamseats">StreamSeats</a>
-        <a href="/kachingornot">KachingOrNot</a>
-        <a href="/kachingstrike">KachingStrike</a>
-        <a href="/onlykachings">OnlyKachings</a>
+        <Link href="/">Home</Link>
+        <Link href="/machinegobrrr">MachineGoBrrr</Link>
+        <Link href="/streamseats">StreamSeats</Link>
+        <Link href="/kachingornot">KachingOrNot</Link>
+        <Link href="/kachingstrike">KachingStrike</Link>
+        <Link href="/onlykachings">OnlyKachings</Link>
       </div>
     </nav>
   );

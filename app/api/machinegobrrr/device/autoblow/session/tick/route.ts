@@ -2,6 +2,8 @@ import { requireAdminAuth } from '@/server/auth';
 import { jsonError, jsonNoStore } from '@/server/responses';
 import { sendAutoblowCommand, isAutoblowEnabled } from '@/server/autoblow';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: Request) {
   try {
     requireAdminAuth(request);

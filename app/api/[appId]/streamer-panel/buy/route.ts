@@ -7,12 +7,15 @@ import { env } from '@/server/env';
 import { getConfirmedPaymentSummary } from '@/server/payment';
 import { jsonError, jsonNoStore } from '@/server/responses';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(
   request: Request,
-  { params }: { params: { appId: string } },
+  { params }: { params: Promise<{ appId: string }> },
 ) {
   try {
-    const appId = appIdSchema.parse(params.appId);
+    const { appId: rawAppId } = await params;
+    const appId = appIdSchema.parse(rawAppId);
     const body = panelBuyRequestSchema.parse(await request.json());
     const nowMs = Date.now();
 
